@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="description" content="Liste de courses PWA — APP-MAG" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="APP-MAG" />
+  <title>APP-MAG</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <!-- SPLASH -->
+  <div id="splash-screen" class="splash" aria-hidden="true">
+    <div class="splash__inner">
+      <span class="material-symbols-outlined splash__icon">shopping_cart</span>
+      <h1 class="splash__title">APP-MAG</h1>
+      <p class="splash__sub">Votre liste de courses</p>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app" class="app" hidden>
+
+    <!-- ══════════════════════════════════
+         SIDEBAR
+    ══════════════════════════════════ -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigation latérale">
+      <div class="sidebar__header">
+        <div class="sidebar__brand">
+          <span class="material-symbols-outlined sidebar__logo">shopping_cart</span>
+          <span class="sidebar__title">APP-MAG</span>
+        </div>
+        <button class="icon-btn sidebar__close" id="sidebar-close" aria-label="Fermer le menu">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Sélecteur de magasin -->
+      <div class="sidebar__section">
+        <div class="sidebar__section-title">
+          <span class="material-symbols-outlined">storefront</span>
+          Magasin actif
+        </div>
+        <div class="shop-selector" id="shop-selector">
+          <!-- Généré dynamiquement -->
+        </div>
+        <button class="btn btn--ghost btn--sm sidebar__add-btn" id="btn-add-shop">
+          <span class="material-symbols-outlined">add</span>
+          Nouveau magasin
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="sidebar__nav" aria-label="Navigation">
+        <button class="sidebar__nav-item active" data-route="list">
+          <span class="material-symbols-outlined">checklist</span>
+          <span>Liste de courses</span>
+        </button>
+        <button class="sidebar__nav-item" data-route="shop">
+          <span class="material-symbols-outlined">shopping_basket</span>
+          <span>Mode magasin</span>
+        </button>
+        <button class="sidebar__nav-item" data-route="categories">
+          <span class="material-symbols-outlined">category</span>
+          <span>Catégories</span>
+        </button>
+        <button class="sidebar__nav-item" data-route="shops">
+          <span class="material-symbols-outlined">store</span>
+          <span>Mes magasins</span>
+        </button>
+        <button class="sidebar__nav-item" data-route="history">
+          <span class="material-symbols-outlined">history</span>
+          <span>Historique</span>
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="sidebar__footer">
+        <button class="sidebar__action" id="btn-export">
+          <span class="material-symbols-outlined">upload</span>
+          Exporter JSON
+        </button>
+        <button class="sidebar__action" id="btn-import">
+          <span class="material-symbols-outlined">download</span>
+          Importer JSON
+        </button>
+        <input type="file" id="import-file" accept=".json" hidden />
+        <button class="sidebar__action" id="btn-install" hidden>
+          <span class="material-symbols-outlined">install_mobile</span>
+          Installer l'app
+        </button>
+      </div>
+    </aside>
+
+    <!-- Overlay sidebar (mobile) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- ══════════════════════════════════
+         CONTENU PRINCIPAL
+    ══════════════════════════════════ -->
+    <div class="app-body">
+
+      <!-- HEADER -->
+      <header class="header" role="banner">
+        <div class="header__left">
+          <button class="icon-btn" id="btn-menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <div class="header__context" id="header-context">
+            <!-- Nom du magasin actif ou APP-MAG -->
+            <span class="material-symbols-outlined header__context-icon" id="header-shop-icon">shopping_cart</span>
+            <h1 class="header__title" id="header-shop-name">APP-MAG</h1>
+          </div>
+        </div>
+        <div class="header__right">
+          <div class="header__budget" id="header-budget" title="Total estimé">
+            <span class="material-symbols-outlined">payments</span>
+            <span id="budget-total">0,00 €</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- NAV TABS (mobile) -->
+      <nav class="nav-tabs" role="tablist" aria-label="Navigation principale">
+        <button class="nav-tab active" data-route="list" role="tab" aria-selected="true">
+          <span class="material-symbols-outlined">checklist</span>
+          <span>Liste</span>
+        </button>
+        <button class="nav-tab" data-route="shop" role="tab" aria-selected="false">
+          <span class="material-symbols-outlined">shopping_basket</span>
+          <span>Magasin</span>
+        </button>
+        <button class="nav-tab" data-route="categories" role="tab" aria-selected="false">
+          <span class="material-symbols-outlined">category</span>
+          <span>Catégories</span>
+        </button>
+        <button class="nav-tab" data-route="shops" role="tab" aria-selected="false">
+          <span class="material-symbols-outlined">store</span>
+          <span>Magasins</span>
+        </button>
+        <button class="nav-tab" data-route="history" role="tab" aria-selected="false">
+          <span class="material-symbols-outlined">history</span>
+          <span>Historique</span>
+        </button>
+      </nav>
+
+      <!-- VUES -->
+      <main class="main-content" id="main-content">
+
+        <!-- ── VUE LISTE ── -->
+        <section id="view-list" class="view active">
+
+          <div class="toolbar">
+            <div class="search-wrapper">
+              <span class="material-symbols-outlined search-wrapper__icon">search</span>
+              <input type="search" id="search-input" class="search-input"
+                placeholder="Rechercher un article…" autocomplete="off" aria-label="Rechercher" />
+              <button class="search-clear" id="search-clear" aria-label="Effacer" hidden>
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div class="filter-row">
+              <select class="select" id="filter-category" aria-label="Filtrer par catégorie">
+                <option value="">Toutes catégories</option>
+              </select>
+              <select class="select" id="sort-select" aria-label="Trier">
+                <option value="order">Manuel</option>
+                <option value="name">Nom A→Z</option>
+                <option value="category">Catégorie</option>
+                <option value="checked">Non cochés</option>
+                <option value="price">Prix</option>
+              </select>
+              <button class="icon-btn" id="btn-clear-checked" title="Supprimer cochés">
+                <span class="material-symbols-outlined">delete_sweep</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-bar" id="stats-bar" aria-live="polite">
+            <span id="stat-total">0 article</span>
+            <span class="stats-bar__sep">·</span>
+            <span id="stat-checked">0 coché</span>
+            <span class="stats-bar__sep">·</span>
+            <span id="stat-price">0,00 €</span>
+          </div>
+
+          <div class="progress-wrapper">
+            <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar__fill" id="progress-fill"></div>
+            </div>
+            <span class="progress-label" id="progress-label">0 %</span>
+          </div>
+
+          <ul class="item-list" id="item-list" aria-label="Articles" aria-live="polite"></ul>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="material-symbols-outlined empty-state__icon">shopping_basket</span>
+            <p class="empty-state__title">Liste vide</p>
+            <p class="empty-state__sub">Appuyez sur + pour ajouter un article</p>
+          </div>
+        </section>
+
+        <!-- ── VUE MODE MAGASIN ── -->
+        <section id="view-shop" class="view" hidden>
+
+          <!-- Sélecteur de magasin dans la vue -->
+          <div class="shop-view-header">
+            <div class="shop-view-selector" id="shop-view-selector">
+              <!-- Boutons de sélection de magasin -->
+            </div>
+            <button class="btn btn--primary btn--sm" id="btn-archive-shop">
+              <span class="material-symbols-outlined">archive</span>
+              Archiver
+            </button>
+          </div>
+
+          <div class="shop-active-info" id="shop-active-info">
+            <!-- Info magasin actif -->
+          </div>
+
+          <!-- Anneau de progression -->
+          <div class="shop-progress-wrapper">
+            <div class="shop-big-progress">
+              <svg class="shop-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="shop-ring__bg"   cx="60" cy="60" r="50"/>
+                <circle class="shop-ring__fill" id="shop-ring-fill" cx="60" cy="60" r="50"
+                  stroke-dasharray="314" stroke-dashoffset="314"/>
+              </svg>
+              <div class="shop-ring__label">
+                <span id="shop-pct">0 %</span>
+                <small id="shop-count">0 / 0</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="shop-list" id="shop-list" aria-live="polite"></div>
+
+          <div class="empty-state" id="shop-empty" hidden>
+            <span class="material-symbols-outlined empty-state__icon">shopping_basket</span>
+            <p class="empty-state__title">Liste vide</p>
+            <p class="empty-state__sub">Ajoutez des articles dans l'onglet Liste</p>
+          </div>
+        </section>
+
+        <!-- ── VUE CATÉGORIES ── -->
+        <section id="view-categories" class="view" hidden>
+          <div class="view-header">
+            <h2 class="view-title">Catégories</h2>
+            <button class="btn btn--primary btn--sm" id="btn-add-category">
+              <span class="material-symbols-outlined">add</span>
+              Nouvelle
+            </button>
+          </div>
+          <p class="view-desc">Les catégories organisent vos articles et définissent le parcours en magasin.</p>
+          <ul class="cat-list" id="cat-list" aria-label="Catégories"></ul>
+        </section>
+
+        <!-- ── VUE MAGASINS ── -->
+        <section id="view-shops" class="view" hidden>
+          <div class="view-header">
+            <h2 class="view-title">Mes magasins</h2>
+            <button class="btn btn--primary btn--sm" id="btn-add-shop-view">
+              <span class="material-symbols-outlined">add</span>
+              Nouveau
+            </button>
+          </div>
+          <p class="view-desc">
+            Chaque magasin a son propre ordre de passage dans les rayons.
+            En mode magasin, vos articles sont triés selon cet ordre.
+          </p>
+          <div class="shops-grid" id="shops-grid" aria-label="Magasins"></div>
+        </section>
+
+        <!-- ── VUE HISTORIQUE ── -->
+        <section id="view-history" class="view" hidden>
+          <div class="view-header">
+            <h2 class="view-title">Historique</h2>
+            <button class="btn btn--ghost btn--sm btn--danger" id="btn-clear-history">
+              <span class="material-symbols-outlined">delete_forever</span>
+              Vider
+            </button>
+          </div>
+          <ul class="history-list" id="history-list" aria-label="Historique"></ul>
+          <div class="empty-state" id="history-empty" hidden>
+            <span class="material-symbols-outlined empty-state__icon">history_toggle_off</span>
+            <p class="empty-state__title">Aucun historique</p>
+            <p class="empty-state__sub">Les listes archivées apparaîtront ici</p>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FAB -->
+      <button class="fab" id="fab-add" aria-label="Ajouter un article">
+        <span class="material-symbols-outlined">add</span>
+      </button>
+
+    </div><!-- /.app-body -->
+  </div><!-- /#app -->
+
+  <!-- ══════════════════════════════════
+       MODALES
+  ══════════════════════════════════ -->
+
+  <!-- Modale Article -->
+  <div class="modal-overlay" id="modal-item" role="dialog" aria-modal="true" aria-labelledby="modal-item-title" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modal-item-title">Ajouter un article</h2>
+        <button class="icon-btn" data-close="modal-item" aria-label="Fermer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form class="modal__form" id="form-item" novalidate>
+        <div class="field">
+          <label class="field__label" for="item-name">Nom *</label>
+          <input class="field__input" type="text" id="item-name" required
+            placeholder="Ex : Lait demi-écrémé" autocomplete="off" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="item-qty">Quantité</label>
+            <input class="field__input" type="number" id="item-qty" min="0" step="0.5" placeholder="1" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="item-unit">Unité</label>
+            <select class="field__input select" id="item-unit">
+              <option value="">—</option>
+              <option value="pièce">pièce(s)</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="cl">cl</option>
+              <option value="ml">ml</option>
+              <option value="paquet">paquet(s)</option>
+              <option value="boîte">boîte(s)</option>
+              <option value="bouteille">bouteille(s)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="item-price">Prix unitaire (€)</label>
+            <input class="field__input" type="number" id="item-price" min="0" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="item-category">Catégorie</label>
+            <select class="field__input select" id="item-category">
+              <option value="">Sans catégorie</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="item-note">Note</label>
+          <textarea class="field__input field__textarea" id="item-note"
+            placeholder="Marque, variante…" rows="2"></textarea>
+        </div>
+        <input type="hidden" id="item-id" />
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close="modal-item">Annuler</button>
+          <button type="submit" class="btn btn--primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Catégorie -->
+  <div class="modal-overlay" id="modal-category" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modal-cat-title">Nouvelle catégorie</h2>
+        <button class="icon-btn" data-close="modal-category" aria-label="Fermer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form class="modal__form" id="form-category" novalidate>
+        <div class="field">
+          <label class="field__label" for="cat-name">Nom *</label>
+          <input class="field__input" type="text" id="cat-name" required
+            placeholder="Ex : Fruits & Légumes" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label class="field__label">Couleur</label>
+          <div class="color-picker" id="color-picker" role="group" aria-label="Choisir une couleur"></div>
+        </div>
+        <div class="field">
+          <label class="field__label">Icône</label>
+          <div class="icon-picker" id="icon-picker" role="group" aria-label="Choisir une icône"></div>
+        </div>
+        <input type="hidden" id="cat-id" />
+        <input type="hidden" id="cat-color" />
+        <input type="hidden" id="cat-icon" />
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close="modal-category">Annuler</button>
+          <button type="submit" class="btn btn--primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Magasin -->
+  <div class="modal-overlay" id="modal-shop" role="dialog"
+       aria-modal="true" aria-labelledby="modal-shop-title" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modal-shop-title">Nouveau magasin</h2>
+        <button class="icon-btn" data-close="modal-shop" aria-label="Fermer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+  
+      <form class="modal__form" id="form-shop" novalidate>
+  
+        <!-- ── Raccourcis types de magasins ── -->
+        <div class="field">
+          <label class="field__label">Démarrer depuis un modèle</label>
+          <p class="field__hint">Cliquez pour pré-remplir le formulaire</p>
+          <div class="shop-type-selector" id="shop-type-selector">
+            <!-- Généré dynamiquement -->
+          </div>
+        </div>
+  
+        <div class="field-divider">
+          <span>ou personnaliser</span>
+        </div>
+  
+        <!-- ── Nom ── -->
+        <div class="field">
+          <label class="field__label" for="shop-name">Nom du magasin *</label>
+          <input class="field__input" type="text" id="shop-name" required
+            placeholder="Ex : Marché du dimanche, Carrefour Angers…"
+            autocomplete="off" />
+        </div>
+  
+        <!-- ── Couleur ── -->
+        <div class="field">
+          <label class="field__label">Couleur</label>
+          <div class="color-picker" id="shop-color-picker" role="group"></div>
+        </div>
+  
+        <!-- ── Icône ── -->
+        <div class="field">
+          <label class="field__label">Icône</label>
+          <div class="icon-picker" id="shop-icon-picker" role="group"></div>
+        </div>
+  
+        <!-- ── Ordre des rayons ── -->
+        <div class="field">
+          <label class="field__label">Ordre de passage dans les rayons</label>
+          <p class="field__hint">
+            ✓ cochez les rayons de ce magasin · ↑↓ ordonnez-les comme vous les parcourez
+          </p>
+          <div class="category-order-list" id="shop-category-order" role="list"></div>
+        </div>
+  
+        <input type="hidden" id="shop-id" />
+        <input type="hidden" id="shop-color" />
+        <input type="hidden" id="shop-icon" />
+  
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close="modal-shop">Annuler</button>
+          <button type="submit" class="btn btn--primary">
+            <span class="material-symbols-outlined">save</span>
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Confirmation -->
+  <div class="modal-overlay" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title" hidden>
+    <div class="modal modal--sm">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modal-confirm-title">Confirmer</h2>
+      </div>
+      <p class="modal__body" id="modal-confirm-body"></p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" id="btn-confirm-cancel">Annuler</button>
+        <button class="btn btn--danger" id="btn-confirm-ok">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Historique détail -->
+  <div class="modal-overlay" id="modal-history-detail" role="dialog" aria-modal="true" aria-labelledby="modal-hist-title" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modal-hist-title">Détail</h2>
+        <button class="icon-btn" data-close="modal-history-detail" aria-label="Fermer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal__body" id="modal-hist-body"></div>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" data-close="modal-history-detail">Fermer</button>
+        <button class="btn btn--primary" id="btn-restore-session">
+          <span class="material-symbols-outlined">restore</span>
+          Restaurer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
